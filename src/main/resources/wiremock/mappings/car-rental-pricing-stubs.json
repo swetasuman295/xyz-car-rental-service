@@ -1,0 +1,56 @@
+{
+  "mappings": [
+    {
+      "name": "SMALL — 29.99/day",
+      "request": {
+        "method": "POST",
+        "url": "/rental/rate",
+        "bodyPatterns": [{ "matchesJsonPath": "$[?(@.category == 'SMALL')]" }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "category": "SMALL", "ratePerDay": 29.99 }
+      }
+    },
+    {
+      "name": "MEDIUM — 45.99/day",
+      "request": {
+        "method": "POST",
+        "url": "/rental/rate",
+        "bodyPatterns": [{ "matchesJsonPath": "$.category[?(@ == 'MEDIUM')]" }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "category": "MEDIUM", "ratePerDay": 45.99 }
+      }
+    },
+    {
+      "name": "LARGE — 69.99/day",
+      "request": {
+        "method": "POST",
+        "url": "/rental/rate",
+        "bodyPatterns": [{ "matchesJsonPath": "$.category[?(@ == 'LARGE')]" }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "category": "LARGE", "ratePerDay": 69.99 }
+      }
+    },
+    {
+      "name": "EXTRA_LARGE — 99.99/day",
+      "request": {
+        "method": "POST",
+        "url": "/rental/rate",
+        "bodyPatterns": [{ "matchesJsonPath": "$.category[?(@ == 'EXTRA_LARGE')]" }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "category": "EXTRA_LARGE", "ratePerDay": 99.99 }
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:carrentaldb}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:carrental}
+    password: ${DB_PASSWORD:carrental}
+    hikari:
+      pool-name: CarRentalHikariPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    url: ${spring.datasource.url}
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+
+external:
+  api:
+    driving-license:
+      url: ${DRIVING_LICENSE_API_URL:http://wiremock:8080}
+    car-rental-pricing:
+      url: ${CAR_RENTAL_PRICING_API_URL:http://wiremock:8080}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      export:
+        enabled: false
+logging:
+  level:
+    com.xyz.carrental: INFO
+    reactor.netty: WARN

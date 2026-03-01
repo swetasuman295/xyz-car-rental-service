@@ -1,0 +1,69 @@
+{
+  "mappings": [
+    {
+      "name": "DL123456789 — John Doe, valid until 2028",
+      "request": {
+        "method": "POST",
+        "url": "/license/details",
+        "bodyPatterns": [{ "matchesJsonPath": "$[?(@.licenseNumber == 'DL123456789')]" }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "ownerName": "John Doe", "expiryDate": "2028-06-15" }
+      }
+    },
+    {
+      "name": "DL987654321 — Jane Smith, valid until 2029",
+      "request": {
+        "method": "POST",
+        "url": "/license/details",
+        "bodyPatterns": [{ "matchesJsonPath": "$[?(@.licenseNumber == 'DL987654321')]" }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "ownerName": "Jane Smith", "expiryDate": "2029-03-20" }
+      }
+    },
+    {
+      "name": "DL_EXPIRING — expires 2026-06-01",
+      "request": {
+        "method": "POST",
+        "url": "/license/details",
+        "bodyPatterns": [{ "matchesJsonPath": "$[?(@.licenseNumber == 'DL_EXPIRING')]" }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "ownerName": "Bob Expiring", "expiryDate": "2026-06-01" }
+      }
+    },
+    {
+      "name": "DL_RECENT — license less than 1 year old",
+      "request": {
+        "method": "POST",
+        "url": "/license/details",
+        "bodyPatterns": [{ "matchesJsonPath": "$[?(@.licenseNumber == 'DL_RECENT')]" }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "ownerName": "New Driver", "expiryDate": "2035-03-02" }
+      }
+    },
+    {
+      "name": "DL_NOT_FOUND — 404",
+      "request": {
+        "method": "POST",
+        "url": "/license/details",
+        "bodyPatterns": [{ "matchesJsonPath": "$[?(@.licenseNumber == 'DL_NOT_FOUND')]" }]
+      },
+      "response": {
+        "status": 404,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": "Driving license not found" }
+      }
+    }
+  ]
+}

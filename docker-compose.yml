@@ -1,0 +1,76 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: car-rental-postgres
+    environment:
+      POSTGRES_DB: carrentaldb
+      POSTGRES_USER: carrental
+      POSTGRES_PASSWORD: carrental
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carrental -d carrentaldb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - car-rental-net
+
+  wiremock:
+    image: wiremock/wiremock:latest
+    container_name: car-rental-wiremock
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./wiremock:/home/wiremock
+    command:
+      - "--root-dir=/home/wiremock"
+      - "--verbose"
+      - "--port=8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 -O /dev/null http://localhost:8080/__admin/mappings || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - car-rental-net
+
+  car-rental-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: car-rental-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: carrentaldb
+      DB_USER: carrental
+      DB_PASSWORD: carrental
+      DRIVING_LICENSE_API_URL: http://wiremock:8080
+      CAR_RENTAL_PRICING_API_URL: http://wiremock:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      wiremock:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 3
+    networks:
+      - car-rental-net
+
+volumes:
+  postgres_data:
+
+networks:
+  car-rental-net:
+    driver: bridge
